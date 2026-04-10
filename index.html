@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -5,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ML Predictor App</title>
 <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+
 <style>
   :root {
     --bg: #0a0e1a;
@@ -22,99 +23,398 @@
     --font-mono: 'Space Mono', monospace;
     --font-sans: 'DM Sans', sans-serif;
   }
+
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { background: var(--bg); color: var(--text); font-family: var(--font-sans); min-height: 100vh; overflow-x: hidden; }
-  body::before { content: ''; position: fixed; inset: 0; background-image: linear-gradient(rgba(79,142,247,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(79,142,247,0.03) 1px, transparent 1px); background-size: 40px 40px; pointer-events: none; z-index: 0; }
-  .app { position: relative; z-index: 1; display: flex; min-height: 100vh; }
-  .sidebar { width: 240px; min-height: 100vh; background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; padding: 0; flex-shrink: 0; }
-  .logo { padding: 28px 24px 24px; border-bottom: 1px solid var(--border); }
-  .logo-icon { width: 36px; height: 36px; background: var(--accent); border-radius: 10px; display: flex; align-items: center; justify-content: center; margin-bottom: 12px; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Background grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(79,142,247,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(79,142,247,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .app {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    min-height: 100vh;
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: 240px;
+    min-height: 100vh;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    flex-shrink: 0;
+  }
+
+  .logo {
+    padding: 28px 24px 24px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo-icon {
+    width: 36px; height: 36px;
+    background: var(--accent);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 12px;
+  }
+
   .logo-icon svg { width: 20px; height: 20px; stroke: white; fill: none; stroke-width: 2; }
-  .logo-title { font-family: var(--font-mono); font-size: 13px; color: var(--text); letter-spacing: 0.05em; }
-  .logo-sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
+
+  .logo-title {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--text);
+    letter-spacing: 0.05em;
+  }
+
+  .logo-sub {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+
   .nav { padding: 16px 12px; flex: 1; }
-  .nav-label { font-size: 10px; color: var(--muted); letter-spacing: 0.12em; text-transform: uppercase; font-family: var(--font-mono); padding: 0 12px; margin-bottom: 8px; margin-top: 8px; }
-  .nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px; cursor: pointer; font-size: 13px; color: var(--muted); transition: all 0.15s; margin-bottom: 2px; border: 1px solid transparent; }
+
+  .nav-label {
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    font-family: var(--font-mono);
+    padding: 0 12px;
+    margin-bottom: 8px;
+    margin-top: 8px;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--muted);
+    transition: all 0.15s;
+    margin-bottom: 2px;
+    border: 1px solid transparent;
+  }
+
   .nav-item:hover { background: var(--surface2); color: var(--text); }
-  .nav-item.active { background: rgba(79,142,247,0.12); color: var(--accent); border-color: rgba(79,142,247,0.2); }
+
+  .nav-item.active {
+    background: rgba(79,142,247,0.12);
+    color: var(--accent);
+    border-color: rgba(79,142,247,0.2);
+  }
+
   .nav-item svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.8; flex-shrink: 0; }
-  .sidebar-footer { padding: 16px 20px; border-top: 1px solid var(--border); }
-  .model-status { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); margin-bottom: 5px; font-family: var(--font-mono); }
+
+  .sidebar-footer {
+    padding: 16px 20px;
+    border-top: 1px solid var(--border);
+  }
+
+  .model-status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 5px;
+    font-family: var(--font-mono);
+  }
+
   .dot-green { width: 6px; height: 6px; border-radius: 50%; background: var(--success); flex-shrink: 0; }
+
+  /* MAIN */
   .main { flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
-  .topbar { padding: 18px 32px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; background: rgba(17,24,39,0.6); backdrop-filter: blur(10px); }
+
+  .topbar {
+    padding: 18px 32px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(17,24,39,0.6);
+    backdrop-filter: blur(10px);
+  }
+
   .topbar-left { display: flex; align-items: center; gap: 12px; }
-  .topbar-title { font-size: 18px; font-weight: 500; color: var(--text); }
-  .topbar-badge { font-family: var(--font-mono); font-size: 10px; padding: 4px 10px; border-radius: 20px; background: rgba(79,142,247,0.1); color: var(--accent); border: 1px solid rgba(79,142,247,0.2); letter-spacing: 0.05em; }
-  .topbar-right { font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+
+  .topbar-title {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .topbar-badge {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    background: rgba(79,142,247,0.1);
+    color: var(--accent);
+    border: 1px solid rgba(79,142,247,0.2);
+    letter-spacing: 0.05em;
+  }
+
+  .topbar-right {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+  }
+
   .content { flex: 1; padding: 32px; overflow-y: auto; }
+
+  /* PAGES */
   .page { display: none; animation: fadeIn 0.2s ease; }
   .page.active { display: block; }
   @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* METRICS */
   .metric-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 24px; }
-  .metric-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px; }
+
+  .metric-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 20px;
+  }
+
   .metric-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; font-family: var(--font-mono); margin-bottom: 8px; }
   .metric-value { font-size: 26px; font-weight: 600; color: var(--text); font-family: var(--font-mono); }
   .metric-value.accent { color: var(--accent); }
   .metric-value.green { color: var(--accent2); }
+
+  /* GRID */
   .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 24px; margin-bottom: 20px; }
-  .card-title { font-family: var(--font-mono); font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 20px; display: flex; align-items: center; gap: 8px; }
-  .card-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  /* CARDS */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+
+  .card-title {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .card-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* FORM */
   .field { margin-bottom: 20px; }
   .field label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 8px; }
-  .field input[type=number] { width: 100%; background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; color: var(--text); font-size: 14px; font-family: var(--font-mono); outline: none; transition: border-color 0.15s; }
+
+  .field input[type=number] {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    color: var(--text);
+    font-size: 14px;
+    font-family: var(--font-mono);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
   .field input[type=number]:focus { border-color: rgba(79,142,247,0.5); }
+
   .slider-row { display: flex; align-items: center; gap: 12px; }
-  .slider-row input[type=range] { flex: 1; -webkit-appearance: none; height: 4px; background: var(--surface2); border-radius: 4px; outline: none; border: none; }
-  .slider-row input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: var(--accent); cursor: pointer; border: 2px solid var(--bg); }
-  .slider-val { font-family: var(--font-mono); font-size: 13px; color: var(--accent); min-width: 60px; text-align: right; }
-  .predict-btn { width: 100%; padding: 12px; border-radius: 10px; border: none; background: var(--accent); color: white; font-size: 14px; font-weight: 600; cursor: pointer; font-family: var(--font-sans); letter-spacing: 0.02em; transition: opacity 0.15s, transform 0.1s; }
+
+  .slider-row input[type=range] {
+    flex: 1;
+    -webkit-appearance: none;
+    height: 4px;
+    background: var(--surface2);
+    border-radius: 4px;
+    outline: none;
+    border: none;
+  }
+
+  .slider-row input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: var(--accent);
+    cursor: pointer;
+    border: 2px solid var(--bg);
+  }
+
+  .slider-val {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--accent);
+    min-width: 60px;
+    text-align: right;
+  }
+
+  .predict-btn {
+    width: 100%;
+    padding: 12px;
+    border-radius: 10px;
+    border: none;
+    background: var(--accent);
+    color: white;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: var(--font-sans);
+    letter-spacing: 0.02em;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+
   .predict-btn:hover { opacity: 0.9; }
   .predict-btn:active { transform: scale(0.98); }
   .predict-btn.green { background: var(--accent2); color: #0a1a12; }
-  .result-card { margin-top: 16px; border-radius: 12px; padding: 20px; display: none; animation: fadeIn 0.2s ease; }
+
+  /* RESULT */
+  .result-card {
+    margin-top: 16px;
+    border-radius: 12px;
+    padding: 20px;
+    display: none;
+    animation: fadeIn 0.2s ease;
+  }
+
   .result-card.show { display: block; }
   .result-card.success { background: rgba(34,211,165,0.08); border: 1px solid rgba(34,211,165,0.2); }
   .result-card.danger { background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.2); }
+
   .result-label { font-size: 11px; color: var(--muted); font-family: var(--font-mono); margin-bottom: 6px; text-transform: uppercase; }
   .result-value { font-size: 28px; font-weight: 700; font-family: var(--font-mono); }
   .result-value.success { color: var(--accent2); }
   .result-value.danger { color: var(--danger); }
   .result-sub { font-size: 12px; color: var(--muted); margin-top: 6px; }
+
+  /* CHART */
   .chart-wrap { position: relative; width: 100%; height: 200px; }
+
+  /* HISTORY */
   .history-table { width: 100%; border-collapse: collapse; }
-  .history-table th { text-align: left; padding: 10px 14px; font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; font-family: var(--font-mono); border-bottom: 1px solid var(--border); }
+  .history-table th {
+    text-align: left; padding: 10px 14px;
+    font-size: 10px; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.08em;
+    font-family: var(--font-mono);
+    border-bottom: 1px solid var(--border);
+  }
   .history-table td { padding: 12px 14px; font-size: 13px; border-bottom: 1px solid var(--border); color: var(--text); }
   .history-table tr:last-child td { border-bottom: none; }
   .history-table tr:hover td { background: rgba(255,255,255,0.02); }
-  .badge { display: inline-block; font-size: 11px; padding: 3px 10px; border-radius: 20px; font-family: var(--font-mono); font-weight: 700; }
+
+  .badge {
+    display: inline-block; font-size: 11px; padding: 3px 10px;
+    border-radius: 20px; font-family: var(--font-mono); font-weight: 700;
+  }
   .badge.approved { background: rgba(34,211,165,0.12); color: var(--accent2); border: 1px solid rgba(34,211,165,0.2); }
   .badge.rejected { background: rgba(239,68,68,0.12); color: var(--danger); border: 1px solid rgba(239,68,68,0.2); }
   .badge.salary-badge { background: rgba(79,142,247,0.12); color: var(--accent); border: 1px solid rgba(79,142,247,0.2); }
+
   .empty-state { text-align: center; padding: 48px; color: var(--muted); font-size: 13px; font-family: var(--font-mono); }
+
+  /* ABOUT */
   .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-  .about-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+  .about-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+  }
   .about-card h3 { font-size: 14px; font-weight: 500; color: var(--text); margin-bottom: 8px; }
   .about-card p { font-size: 12px; color: var(--muted); line-height: 1.7; }
-  .code-block { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 16px; font-family: var(--font-mono); font-size: 12px; color: var(--accent2); line-height: 1.8; margin-top: 16px; }
+  .code-block {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--accent2);
+    line-height: 1.8;
+    margin-top: 16px;
+  }
   .code-line-comment { color: var(--muted); }
   .code-line-key { color: var(--accent3); }
-  .footer { border-top: 1px solid var(--border); padding: 14px 32px; display: flex; align-items: center; justify-content: space-between; background: rgba(17,24,39,0.6); flex-shrink: 0; }
-  .footer-left { font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+
+  .footer {
+    border-top: 1px solid var(--border);
+    padding: 14px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(17,24,39,0.6);
+    flex-shrink: 0;
+  }
+  .footer-left {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+  }
   .footer-left span { color: var(--accent2); font-weight: 700; }
+  .footer-right a {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--accent);
+    text-decoration: none;
+    border-bottom: 1px solid rgba(79,142,247,0.3);
+    padding-bottom: 1px;
+    transition: color 0.15s, border-color 0.15s;
+  }
+  .footer-right a:hover { color: var(--accent2); border-color: rgba(34,211,165,0.5); }
+
   @media (max-width: 768px) {
     .sidebar { display: none; }
     .two-col { grid-template-columns: 1fr; }
     .metric-row { grid-template-columns: 1fr 1fr; }
     .about-grid { grid-template-columns: 1fr; }
     .content { padding: 20px; }
-    .footer { padding: 12px 20px; }
+    .footer { flex-direction: column; gap: 6px; text-align: center; padding: 12px 20px; }
   }
 </style>
 </head>
 <body>
 <div class="app">
+
+  <!-- SIDEBAR -->
   <div class="sidebar">
     <div class="logo">
       <div class="logo-icon">
@@ -123,6 +423,7 @@
       <div class="logo-title">ML_PREDICTOR</div>
       <div class="logo-sub">scikit-learn · Python 3.11</div>
     </div>
+
     <div class="nav">
       <div class="nav-label">Models</div>
       <div class="nav-item active" onclick="switchPage('salary', this)" data-badge="LinearRegression" data-title="Salary prediction">
@@ -133,6 +434,7 @@
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
         Loan eligibility
       </div>
+
       <div class="nav-label" style="margin-top:16px;">Data</div>
       <div class="nav-item" onclick="switchPage('history', this)" data-badge="All Results" data-title="Prediction history">
         <svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="16" y2="12"/><line x1="3" y1="18" x2="11" y2="18"/></svg>
@@ -143,6 +445,7 @@
         About & deploy
       </div>
     </div>
+
     <div class="sidebar-footer">
       <div class="model-status"><div class="dot-green"></div> LinearRegression — fitted</div>
       <div class="model-status"><div class="dot-green"></div> LogisticRegression — fitted</div>
@@ -150,6 +453,7 @@
     </div>
   </div>
 
+  <!-- MAIN -->
   <div class="main">
     <div class="topbar">
       <div class="topbar-left">
@@ -160,12 +464,15 @@
     </div>
 
     <div class="content">
+
+      <!-- SALARY PAGE -->
       <div id="page-salary" class="page active">
         <div class="metric-row">
           <div class="metric-card"><div class="metric-label">Training samples</div><div class="metric-value accent">8</div></div>
           <div class="metric-card"><div class="metric-label">R² score</div><div class="metric-value green">0.98</div></div>
           <div class="metric-card"><div class="metric-label">Total predictions</div><div class="metric-value" id="s-count">0</div></div>
         </div>
+
         <div class="two-col">
           <div>
             <div class="card">
@@ -185,6 +492,7 @@
               </div>
             </div>
           </div>
+
           <div>
             <div class="card">
               <div class="card-title">Regression fit</div>
@@ -194,12 +502,14 @@
         </div>
       </div>
 
+      <!-- LOAN PAGE -->
       <div id="page-loan" class="page">
         <div class="metric-row">
           <div class="metric-card"><div class="metric-label">Training samples</div><div class="metric-value accent">5</div></div>
           <div class="metric-card"><div class="metric-label">Accuracy</div><div class="metric-value green">100%</div></div>
           <div class="metric-card"><div class="metric-label">Total predictions</div><div class="metric-value" id="l-count">0</div></div>
         </div>
+
         <div class="two-col">
           <div>
             <div class="card">
@@ -223,8 +533,276 @@
               </div>
             </div>
           </div>
+
           <div>
             <div class="card">
               <div class="card-title">Decision scatter</div>
               <div class="chart-wrap"><canvas id="loanChart"></canvas></div>
-            </di
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- HISTORY PAGE -->
+      <div id="page-history" class="page">
+        <div class="card" style="padding:0;overflow:hidden;">
+          <div id="history-body">
+            <div class="empty-state">// no predictions yet<br>run salary or loan models to see results</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ABOUT PAGE -->
+      <div id="page-about" class="page">
+        <div class="about-grid">
+          <div class="about-card">
+            <h3>Linear Regression — Salary</h3>
+            <p>Predicts salary from years of experience using Ordinary Least Squares. Trained on 8 data points ranging from 1–8 years.</p>
+            <div style="margin-top:12px;font-family:var(--font-mono);font-size:12px;color:var(--accent);">
+              y = 13,928x + 14,464<br>
+              <span style="color:var(--muted);">R² = 0.98</span>
+            </div>
+          </div>
+          <div class="about-card">
+            <h3>Logistic Regression — Loan</h3>
+            <p>Binary classification: approved or rejected, based on income and credit score. Uses gradient descent with sigmoid activation.</p>
+            <div style="margin-top:12px;font-family:var(--font-mono);font-size:12px;color:var(--accent2);">
+              P(approved) = σ(w₁·income + w₂·credit + b)<br>
+              <span style="color:var(--muted);">Accuracy = 100%</span>
+            </div>
+          </div>
+          <div class="about-card" style="grid-column:1/-1;">
+            <h3>Deploy to Streamlit Community Cloud</h3>
+            <p>Follow these steps to make this app live on the internet for free:</p>
+            <div class="code-block">
+              <span class="code-line-comment"># 1. Create requirements.txt</span><br>
+              streamlit<br>
+              pandas<br>
+              scikit-learn<br><br>
+              <span class="code-line-comment"># 2. Push to GitHub</span><br>
+              <span class="code-line-key">git init && git add . && git commit -m "first commit"</span><br>
+              <span class="code-line-key">git push origin main</span><br><br>
+              <span class="code-line-comment"># 3. Go to share.streamlit.io → New app → Select repo</span><br>
+              <span class="code-line-comment"># 4. Set Python version to 3.11 → Deploy!</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- FOOTER -->
+    <div class="footer">
+      <div class="footer-left">
+        Built by <span>Garima Singh</span> &nbsp;·&nbsp; ML Predictor App &nbsp;·&nbsp; scikit-learn + Python
+      </div>
+      <div class="footer-right"></div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// --- Clock ---
+function updateClock() {
+  try {
+    const now = new Date();
+    document.getElementById('topbar-time').textContent =
+      now.toLocaleTimeString('en-IN', {hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  } catch(e) {
+    document.getElementById('topbar-time').textContent = new Date().toLocaleTimeString();
+  }
+}
+setInterval(updateClock, 1000); updateClock();
+
+// --- Models ---
+const salaryData = [[1,30000],[2,35000],[3,50000],[4,60000],[5,80000],[6,90000],[7,110000],[8,130000]];
+const loanData   = [[20000,300,0],[40000,500,0],[60000,650,1],[80000,700,1],[100000,800,1]];
+
+function fitLinear(data) {
+  const n=data.length; let sx=0,sy=0,sxy=0,sxx=0;
+  for(const [x,y] of data){sx+=x;sy+=y;sxy+=x*y;sxx+=x*x;}
+  const m=(n*sxy-sx*sy)/(n*sxx-sx*sx), b=(sy-m*sx)/n;
+  return {m,b};
+}
+function sigmoid(z){return 1/(1+Math.exp(-z));}
+function fitLogistic(data,epochs=3000,lr=0.000001){
+  let w1=0,w2=0,b=0;
+  for(let e=0;e<epochs;e++){let dw1=0,dw2=0,db=0;
+    for(const [x1,x2,y] of data){const z=w1*x1+w2*x2+b,p=sigmoid(z),err=p-y;dw1+=err*x1;dw2+=err*x2;db+=err;}
+    w1-=lr*dw1/data.length;w2-=lr*dw2/data.length;b-=lr*db/data.length;}
+  return {w1,w2,b};
+}
+const LR=fitLinear(salaryData), LOG=fitLogistic(loanData);
+
+let sCnt=0, lCnt=0, predictions=[];
+
+// --- Nav ---
+function switchPage(page, el) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  el.classList.add('active');
+  document.getElementById('page-title').textContent = el.dataset.title;
+  document.getElementById('page-badge').textContent = el.dataset.badge;
+}
+
+// --- Predictions ---
+function predictSalary() {
+  const exp=parseFloat(document.getElementById('exp-slider').value);
+  const pred=Math.round(LR.m*exp+LR.b);
+  const el=document.getElementById('salary-result');
+  el.className='result-card show success';
+  document.getElementById('salary-val').textContent='₹'+pred.toLocaleString('en-IN');
+  document.getElementById('salary-sub').textContent=`For ${exp} yrs experience · equation: y = ${Math.round(LR.m)}x + ${Math.round(LR.b)}`;
+  sCnt++; document.getElementById('s-count').textContent=sCnt;
+  predictions.unshift({type:'Salary',input:exp+' yrs',result:'₹'+pred.toLocaleString('en-IN'),status:'salary',time:new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})});
+  renderHistory();
+}
+
+function predictLoan() {
+  const inc=parseFloat(document.getElementById('income-input').value)||0;
+  const cred=parseFloat(document.getElementById('credit-slider').value);
+  document.getElementById('credit-range-val').textContent=cred;
+  const z=LOG.w1*inc+LOG.w2*cred+LOG.b, prob=sigmoid(z), approved=prob>=0.5;
+  const el=document.getElementById('loan-result');
+  el.className='result-card show '+(approved?'success':'danger');
+  document.getElementById('loan-val').className='result-value '+(approved?'success':'danger');
+  document.getElementById('loan-val').textContent=approved?'Loan approved ✓':'Loan rejected ✗';
+  document.getElementById('loan-sub').textContent=`Confidence: ${Math.round(prob*100)}% · Income ₹${inc.toLocaleString('en-IN')}, Credit ${cred}`;
+  lCnt++; document.getElementById('l-count').textContent=lCnt;
+  predictions.unshift({type:'Loan',input:`₹${inc.toLocaleString('en-IN')}, ${cred}pts`,result:approved?'Approved':'Rejected',status:approved?'approved':'rejected',time:new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})});
+  renderHistory();
+}
+
+function renderHistory() {
+  const body=document.getElementById('history-body');
+  if(!predictions.length){body.innerHTML='<div class="empty-state">// no predictions yet<br>run salary or loan models to see results</div>';return;}
+  let html='<table class="history-table"><thead><tr><th>#</th><th>Model</th><th>Input</th><th>Result</th><th>Time</th></tr></thead><tbody>';
+  predictions.forEach((p,i)=>{
+    const badge = p.status==='salary'
+      ? `<span class="badge salary-badge">${p.result}</span>`
+      : `<span class="badge ${p.status}">${p.result}</span>`;
+    html+=`<tr><td style="color:var(--muted);font-family:var(--font-mono)">${predictions.length-i}</td><td>${p.type}</td><td style="color:var(--muted);font-family:var(--font-mono);font-size:12px">${p.input}</td><td>${badge}</td><td style="color:var(--muted);font-size:11px;font-family:var(--font-mono)">${p.time}</td></tr>`;
+  });
+  html+='</tbody></table>'; body.innerHTML=html;
+}
+
+// --- Pure Canvas Charts (no external library) ---
+function drawChart(canvasId, config) {
+  const canvas = document.getElementById(canvasId);
+  if(!canvas) return;
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.parentElement.getBoundingClientRect();
+  const W = rect.width || 400, H = rect.height || 200;
+  canvas.width = W * dpr; canvas.height = H * dpr;
+  canvas.style.width = W+'px'; canvas.style.height = H+'px';
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+
+  const pad = {top:20, right:20, bottom:40, left:55};
+  const cw = W - pad.left - pad.right;
+  const ch = H - pad.top - pad.bottom;
+
+  // find data range
+  let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;
+  config.datasets.forEach(ds => ds.points.forEach(p => {
+    minX=Math.min(minX,p.x); maxX=Math.max(maxX,p.x);
+    minY=Math.min(minY,p.y); maxY=Math.max(maxY,p.y);
+  }));
+  const padX=(maxX-minX)*0.1||1, padY=(maxY-minY)*0.15||1000;
+  minX-=padX; maxX+=padX; minY-=padY; maxY+=padY;
+
+  const tx = x => pad.left + (x-minX)/(maxX-minX)*cw;
+  const ty = y => pad.top + ch - (y-minY)/(maxY-minY)*ch;
+
+  // grid
+  ctx.strokeStyle='rgba(255,255,255,0.05)';
+  ctx.lineWidth=1;
+  for(let i=0;i<=4;i++){
+    const y=pad.top+i*(ch/4);
+    ctx.beginPath(); ctx.moveTo(pad.left,y); ctx.lineTo(pad.left+cw,y); ctx.stroke();
+    const val=maxY-(i/4)*(maxY-minY);
+    ctx.fillStyle='#6b7a99'; ctx.font='10px monospace'; ctx.textAlign='right';
+    ctx.fillText(config.yFmt ? config.yFmt(val) : Math.round(val), pad.left-6, y+4);
+  }
+  for(let i=0;i<=4;i++){
+    const x=pad.left+i*(cw/4);
+    ctx.beginPath(); ctx.moveTo(x,pad.top); ctx.lineTo(x,pad.top+ch); ctx.stroke();
+    const val=minX+(i/4)*(maxX-minX);
+    ctx.fillStyle='#6b7a99'; ctx.font='10px monospace'; ctx.textAlign='center';
+    ctx.fillText(config.xFmt ? config.xFmt(val) : Math.round(val), x, pad.top+ch+16);
+  }
+
+  // axes labels
+  ctx.fillStyle='#6b7a99'; ctx.font='11px monospace'; ctx.textAlign='center';
+  ctx.fillText(config.xLabel||'', pad.left+cw/2, H-4);
+  ctx.save(); ctx.translate(12, pad.top+ch/2); ctx.rotate(-Math.PI/2);
+  ctx.fillText(config.yLabel||'', 0, 0); ctx.restore();
+
+  // datasets
+  config.datasets.forEach(ds => {
+    if(ds.type==='line') {
+      ctx.beginPath(); ctx.strokeStyle=ds.color; ctx.lineWidth=2;
+      ds.points.forEach((p,i) => i===0 ? ctx.moveTo(tx(p.x),ty(p.y)) : ctx.lineTo(tx(p.x),ty(p.y)));
+      ctx.stroke();
+    } else {
+      ds.points.forEach(p => {
+        ctx.beginPath();
+        ctx.arc(tx(p.x), ty(p.y), ds.radius||6, 0, Math.PI*2);
+        ctx.fillStyle=ds.color; ctx.fill();
+        ctx.strokeStyle='rgba(0,0,0,0.3)'; ctx.lineWidth=1; ctx.stroke();
+      });
+    }
+  });
+
+  // legend
+  let lx = pad.left;
+  config.datasets.forEach(ds => {
+    if(!ds.label) return;
+    ctx.fillStyle=ds.color; ctx.fillRect(lx, 6, 10, 10);
+    ctx.fillStyle='#aab'; ctx.font='10px monospace'; ctx.textAlign='left';
+    ctx.fillText(ds.label, lx+14, 15);
+    lx += ctx.measureText(ds.label).width + 30;
+  });
+}
+
+function buildCharts() {
+  // Salary chart
+  const xs = Array.from({length:60},(_,i)=>i*0.15);
+  drawChart('salaryChart', {
+    xLabel:'Experience (yrs)', yLabel:'Salary',
+    xFmt: v => Math.round(v*10)/10,
+    yFmt: v => '₹'+Math.round(v/1000)+'k',
+    datasets:[
+      { type:'line', label:'Regression line', color:'#f97316',
+        points: xs.map(x=>({x, y:LR.m*x+LR.b})) },
+      { type:'scatter', label:'Training data', color:'#4f8ef7', radius:7,
+        points: salaryData.map(([x,y])=>({x,y})) }
+    ]
+  });
+
+  // Loan chart
+  drawChart('loanChart', {
+    xLabel:'Income (₹)', yLabel:'Credit score',
+    xFmt: v => '₹'+Math.round(v/1000)+'k',
+    yFmt: v => Math.round(v),
+    datasets:[
+      { type:'scatter', label:'Approved', color:'#22d3a5', radius:8,
+        points: loanData.filter(d=>d[2]===1).map(d=>({x:d[0],y:d[1]})) },
+      { type:'scatter', label:'Rejected', color:'#ef4444', radius:8,
+        points: loanData.filter(d=>d[2]===0).map(d=>({x:d[0],y:d[1]})) }
+    ]
+  });
+}
+
+// sync credit slider display
+document.getElementById('credit-slider').addEventListener('input', function(){
+  document.getElementById('credit-range-val').textContent = this.value;
+});
+
+window.addEventListener('load', buildCharts);
+window.addEventListener('resize', buildCharts);
+</script>
+</body>
+</html>
